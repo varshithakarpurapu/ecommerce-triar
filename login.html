@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login or Sign Up - Urban Cart</title>
+  <style>
+    body {
+      font-family: 'Lato', sans-serif;
+      background: #eee8e8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
+      width: 400px;
+      text-align: center;
+    }
+
+    .welcome {
+      font-size: 20px;
+      font-weight: bold;
+      color: #000;
+      margin-bottom: 20px;
+    }
+
+    .tab-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .tab-buttons button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: #e0e0e0;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .tab-buttons .active {
+      background: #000;
+      color: #fff;
+    }
+
+    .form {
+      display: none;
+    }
+
+    .form.active {
+      display: block;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button[type="submit"] {
+      background: #000;
+      color: #fff;
+      padding: 10px;
+      width: 100%;
+      border: none;
+      margin-top: 10px;
+      cursor: pointer;
+      border-radius: 5px;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    button[type="submit"]:hover {
+      background: #333;
+    }
+
+    .message {
+      color: red;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .message.success {
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="welcome"><span style="font-size: 25px;">WELCOME TO URBAN CART!</span></div>
+
+    <div class="tab-buttons">
+      <button id="loginTab" class="active" onclick="showForm('login')">Login</button>
+      <button id="signupTab" onclick="showForm('signup')">Sign Up</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginForm" class="form active">
+      <input type="text" id="loginUser" placeholder="Username">
+      <input type="password" id="loginPass" placeholder="Password">
+      <button type="submit" onclick="login()">Login</button>
+      <p id="loginMsg" class="message"></p>
+    </div>
+
+    <!-- Sign Up Form -->
+    <div id="signupForm" class="form">
+      <input type="text" id="signupUser" placeholder="Create Username">
+      <input type="password" id="signupPass" placeholder="Create Password">
+      <button type="submit" onclick="signup()">Sign Up</button>
+      <p id="signupMsg" class="message"></p>
+    </div>
+  </div>
+
+  <script>
+    function showForm(type) {
+      document.getElementById('loginForm').classList.remove('active');
+      document.getElementById('signupForm').classList.remove('active');
+      document.getElementById('loginTab').classList.remove('active');
+      document.getElementById('signupTab').classList.remove('active');
+      document.getElementById(type + 'Form').classList.add('active');
+      document.getElementById(type + 'Tab').classList.add('active');
+
+      document.getElementById('loginMsg').innerText = '';
+      document.getElementById('signupMsg').innerText = '';
+    }
+
+    function signup() {
+      const user = document.getElementById('signupUser').value.trim();
+      const pass = document.getElementById('signupPass').value.trim();
+
+      if (!user || !pass) {
+        document.getElementById('signupMsg').innerText = 'Please fill out all fields.';
+        return;
+      }
+
+      if (localStorage.getItem(`user_${user}`)) {
+        document.getElementById('signupMsg').innerText = 'Username already exists.';
+        return;
+      }
+
+      localStorage.setItem(`user_${user}`, pass);
+      document.getElementById('signupMsg').innerText = 'Sign up successful! You can login now.';
+      document.getElementById('signupMsg').classList.add('success');
+      document.getElementById('signupUser').value = '';
+      document.getElementById('signupPass').value = '';
+    }
+
+    function login() {
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+
+      const storedPass = localStorage.getItem(`user_${user}`);
+      if (!storedPass) {
+        document.getElementById('loginMsg').innerText = 'User not found.';
+        return;
+      }
+
+      if (storedPass !== pass) {
+        document.getElementById('loginMsg').innerText = 'Incorrect password.';
+        return;
+      }
+
+      localStorage.setItem('isLoggedIn', 'true');
+      localStorage.setItem('currentUser', user);
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>
